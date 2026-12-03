@@ -1,0 +1,9 @@
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:3918:22:__NVIC_EnableIRQ	2
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:4009:22:__NVIC_ClearPendingIRQ	2
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:4115:22:__NVIC_SetPriority	2
+../Src/Microphone.c:62:6:Audio_Clock_Init	1
+../Src/Microphone.c:94:6:config_DMA_Mic	2
+../Src/Microphone.c:166:6:config_Mic	1
+../Src/Microphone.c:206:6:config_SAI_Mic	2
+../Src/Microphone.c:267:6:GPDMA1_CH0_IRQHandler	8
+../Src/Microphone.c:311:6:Microphone_Init	3

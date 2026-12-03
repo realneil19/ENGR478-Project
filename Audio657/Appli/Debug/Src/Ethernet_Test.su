@@ -1,0 +1,5 @@
+../Src/Ethernet_Test.c:12:6:get_Ethernet_Diags	32	static,ignoring_inline_asm
+../Src/Ethernet_Test.c:30:6:Ethernet_Test_1	40	static,ignoring_inline_asm
+../Src/Ethernet_Test.c:58:6:Ethernet_Test_2	48	static
+../Src/Ethernet_Test.c:129:13:Ethernet_Test3_RxCallback	16	static
+../Src/Ethernet_Test.c:138:6:Ethernet_Test_3	16	static,ignoring_inline_asm

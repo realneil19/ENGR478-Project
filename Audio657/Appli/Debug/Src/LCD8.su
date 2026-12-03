@@ -1,0 +1,10 @@
+../Src/LCD8.c:7:13:LCD8_Delay_us	24	static
+../Src/LCD8.c:12:13:LCD8_Delay_ms	24	static
+../Src/LCD8.c:20:13:LCD8_WritePin	24	static
+../Src/LCD8.c:26:13:LCD8_WriteByte	24	static
+../Src/LCD8.c:48:6:LCD8_Init	16	static
+../Src/LCD8.c:80:6:LCD8_Clear	8	static
+../Src/LCD8.c:85:6:LCD8_SetCursor	24	static
+../Src/LCD8.c:94:6:LCD8_Print	24	static
+../Src/LCD8.c:103:6:LCD8_PrintLine	24	static
+../Src/LCD8.c:122:6:LCD8_Test	8	static

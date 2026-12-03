@@ -1,0 +1,116 @@
+================================================================================
+STM32N657X0H3Q Ethernet Door Intercom — Hardware & Integration Test Plan
+================================================================================
+
+Confirm Board ID for each board
+1 - Intercom
+2 - Tenant A
+3 - Tenant B
+4 - Tenant C
+
+Confirmed Button Test .. Skipped
+Confirmed LCD Test .. Passed
+Confirmed Speaker Test .. Passed
+Confirmed 
+
+
+
+PHASE 0: BASELINE DRIVER TESTS (ALREADY VERIFIED)
+--------------------------------------------------------------------------------
+[x] 0.1 HeartBeat & SysTick (`HeartBeat.c`)
+        - Verify Blue LED (PG08) blinks at 1 Hz (500 ms toggle).
+        - Verify Red LED (PG10) blinks at 1 Hz if `HeartBeat_setError()` triggers.
+[x] 0.2 Audio Hardware (`Speaker.c` / `Microphone.c`)
+        - `Speaker_Test()` / `Speaker_Test2()`: 880 Hz sine tone via SAI1_B + GPDMA1_CH1.
+        - `Mic_Test()`: INMP441 capture via SAI2_B + GPDMA1_CH0 + local playback.
+[x] 0.3 Layer-2 Ethernet (`Ethernet.c`)
+        - `Ethernet_MDIO_Test()`: LAN8742A PHY found (PHYID1 = 0x0007, PHYID2 = 0xC13x).
+        - `Ethernet_PingPong_Test()`: Button press sends 0x88B5 frame -> Red LED toggles
+          on remote board (verified via switch and 1-cable Auto-MDIX).
+
+
+PHASE 1: TENANT BOARD STANDALONE BENCH TEST (Board ID = TENANT_A)
+--------------------------------------------------------------------------------
+Setup:
+- Jumper `PC05` (`BOARD_ID1`) to `GND` (all other `PC04, PC00, PC03` unplugged).
+- Plug 1x4 membrane keypad directly onto `PD05, PE10, PE00, PE09, PD00`.
+- Connect INMP441 mic + MAX98357A speaker. Leave Ethernet unplugged initially.
+
+[ ] 1.1 Boot & Board ID Dispatch
+        - Flash unified `.elf` and reset.
+        - PASS: Blue LED (PG08) blinks at 1 Hz; Red LED (PG10) stays OFF (confirming
+          `get_BoardID()` resolved `BOARDID_TENANT_A` and entered `Tenant_Run()`).
+[ ] 1.2 1x4 Keypad Pin & Common-Ground Check
+        - Temporarily call `get_KeyPad_1x4_state()` in debugger or watch `key` var:
+          * Press Key 1 -> returns `'1'` (`PD05`)
+          * Press Key 2 -> returns `'2'` (`PE10`)
+          * Press Key 3 -> returns `'3'` (`PE00`)
+          * Press Key 4 -> returns `'4'` (`PE09`)
+        - Note: If keys read in reverse order (`'4'..'1'`), flip `'1'..'4'` mapping in
+          `get_KeyPad_1x4_state()` (`KeyPad_1x4.c`).
+[ ] 1.3 Ringtone Audio Check (Optional Debugger Force)
+        - Force `state = CALL_STATE_CALL` in Live Expressions -> verify ~446 Hz
+          chime plays for 400 ms every 2.0 s and Red LED turns ON; press Key `'2'`
+          (Cancel) -> chime stops and Red LED turns OFF.
+
+
+PHASE 2: BUILDING (DOOR) BOARD STANDALONE BENCH TEST (Board ID = FRONT_DOOR)
+--------------------------------------------------------------------------------
+Setup:
+- Jumper `PC04` (`BOARD_ID0`) to `GND`.
+- Connect Elegoo LCD1602 (`PH04=RS, PC10=E, PF06=D7, PA02=D6, PC12=D5, PH02=D4`,
+  `R/W=GND`, 10k contrast pot on `V0`).
+- Plug 3x4 keypad onto `PD00, PD08, PD09, PD05, PE10, PE00, PE09`.
+- Connect Adafruit #5648 MOSFET Driver (`PE08` = SIG, shared GND, 12V supply to
+  solenoid). Leave Ethernet unplugged initially.
+
+[ ] 2.1 Boot Welcome & Idle LCD Screen
+        - Reset board.
+        - PASS: LCD displays `"Hello World!! / Scanning Units.."` for 3 seconds,
+          then automatically switches to `"Bldg Intercom / Prs * UP # DOWN"`.
+[ ] 2.2 3x4 Matrix Keypad Mapping
+        - Temporarily verify all 12 keys (`'1'..'9'`, `'*'`, `'0'`, `'#'`) return
+          their exact ASCII characters.
+        - In idle menu, press `#` (Down) and `*` (Up) -> verify display wraps
+          cleanly without hanging or garbling text.
+[ ] 2.3 Door Lock Solenoid Actuation
+        - Temporarily force `state = CALL_STATE_OPEN_DOOR` in Live Expressions:
+        - PASS: LCD shows `"Door Unlocked / Please Enter"`, `PE08` goes HIGH,
+          solenoid retracts for 3.0 seconds, then `PE08` goes LOW and LCD returns
+          to `"Bldg Intercom"`.
+
+
+PHASE 3: FULL END-TO-END SYSTEM INTEGRATION (BUILDING <-> TENANT OVER ETHERNET)
+--------------------------------------------------------------------------------
+Setup:
+- Connect Building board (`PC04 -> GND`) and Tenant A board (`PC05 -> GND`) via
+  Cat5e/Cat6 Ethernet cable (direct or through switch).
+- Power on Tenant A first, then reset Building board.
+
+[ ] 3.1 Auto-Discovery (`CMD_IDENT` -> `CMD_HERE`)
+        - Building sends broadcast `"IDNT"` on boot; Tenant A replies `"HERE"`.
+        - Press `#` (Down) on Building 3x4 keypad:
+        - PASS: LCD scrolls to `"Tenant 1 / Press 1 to Call"`.
+[ ] 3.2 Call Initiation & Ringing (`CMD_CALL`)
+        - Press `'1'` on Building 3x4 keypad:
+        - PASS: Building LCD shows `"Calling ... / Prs 0 to Cancel"`, Tenant A
+          Red LED turns ON, and both boards play the 2-second ringtone cadence.
+[ ] 3.3 Call Cancel Before Answer (`CMD_CANCEL`)
+        - Press `'0'` on Building (or Key `'2'` on Tenant A) while ringing:
+        - PASS: Ringtone stops immediately on both boards; Building returns to
+          `"Bldg Intercom"`.
+[ ] 3.4 Call Answer & Two-Way Half-Duplex Voice (`CMD_ANSWER` + `CMD_AUDIO`)
+        - Place a new call (`'1'` on Building), then press Key `'1'` (Answer) on
+          Tenant A:
+        - PASS: Ringtone stops on both; Building LCD shows `"Answered / Prs Blue to Talk"`.
+        - Hold Blue Button (`PC13`) on Building & speak -> Green LED ON on Building,
+          Red LED ON on Tenant A, voice heard clearly on Tenant A speaker.
+        - Release Building button, hold Blue Button (`PC13`) on Tenant A & speak ->
+          voice heard clearly on Building speaker.
+[ ] 3.5 Remote Door Unlock (`CMD_OPEN`)
+        - During call (or while ringing), press Key `'3'` (Unlock) on Tenant A:
+        - PASS: Tenant A ends call (`CALL_STATE_IDLE`), Building LCD shows
+          `"Door Unlocked / Please Enter"`, solenoid unlocks for 3.0 seconds, then
+          re-locks and returns to `"Bldg Intercom"`.
+================================================================================
+

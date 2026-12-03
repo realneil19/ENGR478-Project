@@ -1,0 +1,5 @@
+../Src/Speaker_Tests.c:22:6:get_Speaker_Diags	1
+../Src/Speaker_Tests.c:113:13:Run_Direct_PA3_Test	4
+../Src/Speaker_Tests.c:138:13:Run_DMA_Tone_Test	9
+../Src/Speaker_Tests.c:171:6:Speaker_Test	1
+../Src/Speaker_Tests.c:182:6:Speaker_Test2	2

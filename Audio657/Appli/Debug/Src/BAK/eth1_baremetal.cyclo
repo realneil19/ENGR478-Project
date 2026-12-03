@@ -1,0 +1,11 @@
+../Src/BAK/eth1_baremetal.c:42:13:ETH1_GPIO_Set_AF	1
+../Src/BAK/eth1_baremetal.c:60:13:ETH1_GPIO_Init	1
+../Src/BAK/eth1_baremetal.c:88:6:ETH1_BareMetal_Init	1
+../Src/BAK/eth1_baremetal.c:113:13:ETH1_MDIO_Wait_Ready	3
+../Src/BAK/eth1_baremetal.c:126:6:ETH1_MDIO_Read	6
+../Src/BAK/eth1_baremetal.c:155:6:ETH1_MDIO_Write	4
+../Src/BAK/eth1_baremetal.c:181:6:ETH1_Find_PHY	11
+../Src/BAK/eth1_baremetal.c:212:6:ETH1_Read_PHY_Diagnostics	6
+../Src/BAK/eth1_baremetal.c:230:6:ETH1_PHY_Link_Up	3
+../Src/BAK/eth1_baremetal.c:244:6:get_Ethernet_Diags_Values	1
+../Src/BAK/eth1_baremetal.c:253:6:Ethernet_test	1

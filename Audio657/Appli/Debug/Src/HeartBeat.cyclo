@@ -1,0 +1,7 @@
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:4115:22:__NVIC_SetPriority	2
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:4771:26:SysTick_Config	2
+../Src/HeartBeat.c:12:6:Heartbeat_Init	1
+../Src/HeartBeat.c:18:6:SysTick_Handler	3
+../Src/HeartBeat.c:32:6:HeartBeat_setError	1
+../Src/HeartBeat.c:35:10:Heartbeat_GetTickMs	1
+../Src/HeartBeat.c:38:6:HeartBeat_clearError	1

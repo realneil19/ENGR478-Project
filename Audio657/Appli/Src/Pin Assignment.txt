@@ -1,0 +1,212 @@
+Target System STM32N657X0H3Q
+https://www.st.com/resource/en/user_manual/dm01122391.pdf
+https://www.st.com/resource/en/reference_manual/rm0486-stm32n6x5x7xx-armbased-32bit-mcus-stmicroelectronics.pdf
+https://www.st.com/resource/en/user_manual/um3417-stm32n6-nucleo144-board-mb1940-stmicroelectronics.pdf
+
+// =====================================================================
+
+Here is how your pin budget adds up across the board:
+• Total Digital Pins Used Across All Peripherals (with 8-Bit LCD): ~33 GPIOs
+	• Audio (Mic + Speaker): 6 pins (PE11–PE13, PG01, PG02, PA03)
+	• Ethernet RMII + PHY: 10 pins (PF04, PF05, PF07, PF10–PF15, PG11)
+	• Onboard Button & LEDs: 4 pins (PC13, PG00, PG08, PG10)
+	• Board ID Bank: 4 pins (PC00, 03, 04, 05)
+	• 3×4 Keypad: 7 pins (PD05, PE10, PE00, PE09, PD00, PD08, PD09)
+	• Door Lock MOSFET: 1 pin (PE08)
+	• 4-Bit LCD1602 (RS, E, D0–D7): 10 pins (only 4 more than 4-bit mode)
+		PH04, PC10, PF06, PA02, PC12, PH02
+
+• Available Free GPIOs on GPIOE & GPIOD Alone:
+	• GPIOE: PE00–PE04, PE07–PE10, PE14, PE15 (11 free pins—enough for 
+		all 10 LCD pins plus the Door Lock!)
+	• GPIOD: PD00–PD15 (16 free pins—enough for the 4-pin Board ID bank + 
+		7-pin Keypad + 5 pins to spare!)
+	
+// =====================================================================
+
+Button
+ - PC13 .. Btn 1 .. On board Button
+
+// =====================================================================
+
+LEDs
+ - PG00 .. LED 0 .. On Board LED
+ - PG08 .. LED 0 .. On Board LED
+ - PG10 .. LED 0 .. On Board LED
+
+// =====================================================================
+
+Microphone - INMP441 Pre-Soldered I2S Omnidirectional Microphone Module
+https://shillehtek.com/products/inmp441-i2s-omnidirectional-microphone-module-with-soldering
+ - PE12 .. SAI 1 SCK A .. clock
+ - PE13 .. SAI 1 FS A .. word select
+ - PE11 .. SAI 1 SD A .. data
+
+// =====================================================================
+
+Amplifier - Adafruit I2S 3W Class D Amplifier Breakout - MAX98357A
+Speaker - 36mm Speaker w/ Wires - 8 Ohm 2 Watt
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/6486/29694598
+https://www.adafruit.com/product/6486
+https://www.adafruit.com/product/3006
+ - PG01 .. SAI 2 SCK B .. clock
+ - PG02 .. SAI 2 FS B .. word select
+ - PA03 .. SAI 2 SD B .. data
+
+// =====================================================================
+
+KeyPad(s)
+Door KeyPad - Membrane 3x4 Matrix Keypad 
+https://www.adafruit.com/product/419
+ - PD05 - Row 1 - 1 2 3
+ - PE10 - Row 2 - 4 5 6
+ - PE00 - Row 3 - 7 8 9
+ - PE09 - Row 4 - * 0 #
+ - PD00 - Col 1 - 1 4 7 *
+ - PD08 - Col 2 - 2 5 8 0
+ - PD09 - Col 3 - 3 6 9 #
+
+Tenant Keypad - Membrane 1x4 Keypad
+https://www.adafruit.com/product/1332
+ - PD04  - Row 1 - Scan
+ - PE10 - Col 1 - Cancel
+ - PE00 - Col 2 - Answer
+ - PE09 - Col 3 - Open
+ - PD00 - Col 4 - No Op
+ 
+// =====================================================================
+
+LCD Display - Elgoo 2.25 LCD 1602 UNO
+https://wiki.elegoo.com/oshw-getting-started-&-kits/lcd1602
+ - GND  - VSS
+ - 5V   - VDD
+ - 5V   - VO - Contrast / Attached to wiper
+ - GND  - RW - Write Only Mode
+ -      - D0 - D3 - unconnected
+ - 5V   - 220 ohm Resister - Port A
+ - GND  - Port k
+ 
+ - PH04 - RS - Register Select
+ - PC10 - E
+ - PF06 - D4
+ - PA02 - D5
+ - PC12 - D6
+ - PH02 - D7
+ 
+// =====================================================================
+
+Door Lock - DC 12V 0.8A 11.4mm Electromagnetic Solenoid Lock Assembly for Electirc Lock Cabinet Door Lock
+Driver - Adafruit MOSFET Driver - For Motors, Solenoids 5648
+https://www.adafruit.com/product/5648
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/5648/17282414
+https://www.lowes.com/pd/Unique-Bargains-DC-12V-0-8A-11-4mm-Electromagnetic-Solenoid-Lock-Assembly-for-Electirc-Lock-Cabinet-Door-Lock/5017404877
+
+-  PE08 - Signal
+
+// =====================================================================
+
+Board Assignment - 4 GPIO pins used to assign a boards ID and role
+Jumper to ground 
+ - PC04 - Pin 0 - Door Interlock
+ - PC05 - Pin 1 - Tenant A
+ - PC00 - Pin 2 - Tenant B
+ - PC03 - Pin 3 - Tenant C
+
+
+// =====================================================================
+
+Ethernet Port - CN11 / RJ45
+https://www.microchip.com/en-us/product/lan8742a 
+https://ww1.microchip.com/downloads/en/DeviceDoc/DS_LAN8742_00001989A.pdf 
+ 
+ - PF04 - RMII
+ - PF05 - RMII
+ - PF07 - RM11 Reference Clock
+ - PF04 - RMII MDIO
+ - PG11 - RMII MDC
+ - PF10 - RMII RX data valid
+ - PF14 - RMII RX D0
+ - PF15 - RMII RX D1
+ - PF11 - RMII TX data enable
+ - PF12 - RMII TX D0
+ - PF13 - RMII TX D1
+
+// =====================================================================
+
+AD2 connection -> STM32 connection
+GND -> GND
+
+DIO 0 -> PE12 (Mic SCK)
+DIO 1 -> PE13 (Mic FS)
+DIO 2 -> PE11 (Mic SD)
+
+DIO 3 -> PG01 (Speaker SCK)
+DIO 4 -> PG02 (Speaker FS)
+DIO 5 -> PA03 (Speaker SD)
+
+DIO 6 -> PC13 Btn 1
+
+// =====================================================================
+
+
+Alternate Pin Assignments
+
+That makes complete sense—plugging a 7-pin ribbon cable or Dupont block onto physically adjacent header pins on the NUCLEO-N657X0-Q (MB1940 / UM3417) is way cleaner and less error-prone than hunting for scattered port numbers.
+On the STM32 Nucleo-144 (MB1940 / UM3417) Morpho headers (CN11 on the left, CN12 on the right) and Zio headers (CN7, CN8, CN9, CN10), pins are arranged by physical board layout, not sequential port bit order! Let's check the exact MB1940 (UM3417) Zio/Morpho header pinout so we pick physically contiguous header blocks for each device.
+Using physically adjacent header blocks on the NUCLEO-N657X0-Q (MB1940 / UM3417) makes wiring way cleaner—you can plug an entire 4-pin, 6-pin, or 7-pin Dupont ribbon straight into one header row without splitting wires across the board.
+On the NUCLEO-N657X0-Q (UM3417, Section 8.5 & 8.6), you have two easy-to-reach header groups:
+1. Top-right Arduino Uno V3 female headers (CN13 Digital D0–D7 and CN14 Digital D8–D15) — pre-soldered female sockets in straight 8-pin and 10-pin rows!
+2. Outer ST Morpho male pin headers (CN3 on the left, CN15 on the right) — pre-soldered 2-column male pin headers (with CN2 / CN16 inner rows unsoldered by default, so stick to the outer pre-soldered CN3 and CN15 columns!).
+
+Recommended Physically Contiguous Header Blocks (UM3417)
+
+
+1. Keypad Header Block — CN13 (Arduino Digital D0 through D7, 8 Physically Adjacent Pins in One Row!)
+
+CN13 is an 8-pin straight female header right along the top-right edge of the board (D0 at pin 1 through D7 at pin 8):
+• Door 3x4 Matrix Keypad (7 adjacent pins  on , 1:1 ribbon order)
+	• CN13 Pin 1 (D0) — Col 1 (1, 4, 7, *)
+	• CN13 Pin 2 (D1) — Row 1 (1, 2, 3)
+	• CN13 Pin 3 (D2) — Col 2 (2, 5, 8, 0)
+	• CN13 Pin 4 (D3) — Row 4 (*, 0, #)
+	• CN13 Pin 5 (D4) — Col 3 (3, 6, 9, #)
+	• CN13 Pin 6 (D5) — Row 3 (7, 8, 9)
+	• CN13 Pin 7 (D6) — Row 2 (4, 5, 6)
+
+• Tenant 1x4 Keypad (5 adjacent pins  on , 1:1 ribbon order!)
+	• CN13 Pin 1 (D0) — Common (driven LOW as output, or wired to GND)
+	• CN13 Pin 2 (D1) — Key 1 (Answer / Pick Up)
+	• CN13 Pin 3 (D2) — Key 2 (Cancel / Hang Up)
+	• CN13 Pin 4 (D3) — Key 3 (Door Unlock)
+	• CN13 Pin 5 (D4) — Key 4 (Spare)
+
+(Even better: if D0 is driven LOW in software for the 1x4 keypad, you can plug the 1x4 keypad's 5-pin female connector directly into CN13 pins 1–5 with zero split wires!)
+
+2. LCD1602 Header Block — CN14 (Arduino Digital D8 through D13, 6 Physically Adjacent Pins in One Row!)
+
+Right next to CN13 on the same top-right edge is CN14 (D8 at pin 1 through D13 at pin 6, followed by GND right at CN14 Pin 7!):
+• CN14 Pin 1 (D8)  — LCD RS
+• CN14 Pin 2 (D9)  — LCD E
+• CN14 Pin 3 (D10) — LCD D4
+• CN14 Pin 4 (D11) — LCD D5
+• CN14 Pin 5 (D12) — LCD D6
+• CN14 Pin 6 (D13) — LCD D7
+• CN14 Pin 7 (GND) — LCD R/W & VSS Ground (right next to D13!)
+
+3. Board Assignment (4-Pin ID Bank) + Door Lock — Adjacent Block on CN3 or CN15
+
+• 4-Pin Board ID Bank (Pin 0..3): Place on 4 consecutive pins along one column of CN3 (or CN15) right next to a GND pin on the same Morpho header, so you can jumper any ID pin to GND with a short 2-pin shunt or adjacent Dupont wire:
+	• Pin 0: Door Interlock
+	• Pin 1: Tenant A
+	• Pin 2: Tenant B
+	• Pin 3: Tenant C
+
+• Door Lock MOSFET Driver (#5648 SIG): Place on CN13 Pin 8 (D7) (right at the end of the CN13 keypad row, unused by the 7-pin 3x4 keypad!) or the next pin in your CN3/CN15 column.
+(Note: Avoid CN4 Analog A0–A5 for digital outputs/inputs—per UM3417 page 31, A0–A5 have an onboard analog voltage-divider buffer rated for 1.8V ADC inputs!)
+
+Quick Verification of Exact STM32 Port/Pin Names on CN13 & CN14
+
+In UM3417 Table 12 (Arduino Uno V3 connector pinout on MB1940), check the silkscreen/table next to D0–D13 on your UM3417 PDF ([source: 1.2.1] page 30) so our #define macros match the exact STM32 pins wired to D0–D13 (for example, D0 = PD9, D1 = PD8, etc.)—and confirm none of D0–D13 collide with PE11–PE13, PG01–PG02, PA03, or PF4–PF15.
+Check Table 12 (CN13 D0–D7 and CN14 D8–D13) in your UM3417 manual (or on the silkscreen/schematic) and share the STM32 pin names for D0 through D13 (plus 4 adjacent pins on CN3 or CN15 for the Board ID bank), and we'll generate:
+• Your completed Pin_Assignments.txt
+• Clean bare-metal BoardID.c/.h, DoorLock.c/.h, and Keypad.c/.h modules!

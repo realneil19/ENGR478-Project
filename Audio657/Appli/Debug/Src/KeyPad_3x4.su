@@ -1,0 +1,2 @@
+../Src/KeyPad_3x4.c:21:6:KeyPad_3x4_Init	4	static
+../Src/KeyPad_3x4.c:77:15:get_KeyPad_3x4_state	32	static

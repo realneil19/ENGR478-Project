@@ -1,0 +1,12 @@
+../Src/LCD.c:14:13:LCD_GPIO_Init	1
+../Src/LCD.c:56:13:LCD_Delay_us	2
+../Src/LCD.c:61:13:LCD_Delay_ms	2
+../Src/LCD.c:69:13:LCD_Set_RS	2
+../Src/LCD.c:75:13:LCD_Pulse_E	1
+../Src/LCD.c:86:13:LCD_WriteNibble	5
+../Src/LCD.c:105:13:LCD_WriteByte	4
+../Src/LCD.c:120:6:LCD_Init	1
+../Src/LCD.c:143:6:LCD_Clear	1
+../Src/LCD.c:148:6:LCD_SetCursor	4
+../Src/LCD.c:157:6:LCD_Print	4
+../Src/LCD.c:167:6:LCD_PrintLine	6

@@ -1,0 +1,8 @@
+../Src/Tests.c:14:6:BoardID_Test	1
+../Src/Tests.c:21:6:ButtonLED_Test	6
+../Src/Tests.c:40:5:Button_Test	3
+../Src/Tests.c:66:6:LCD_Test	1
+../Src/Tests.c:75:6:KeyPad_1x4_Test	11
+../Src/Tests.c:123:6:KeyPad_3x4_Test	4
+../Src/Tests.c:152:6:DoorLock_Test	3
+../Src/Tests.c:184:6:KeyPad_LCD_Test	4

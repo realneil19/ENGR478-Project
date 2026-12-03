@@ -1,0 +1,2 @@
+../Src/System.c:48:6:System_Init	8	static,ignoring_inline_asm
+../Src/System.c:113:6:System_Run	8	static,ignoring_inline_asm

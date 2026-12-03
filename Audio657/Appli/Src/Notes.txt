@@ -1,0 +1,317 @@
+Handoff facts:
+- target system STM32N657X0H3Q
+- previous code worked on a NUCLEO-L476RG
+    config DMA
+	config GPIO
+	config SAI
+
+- Button
+- PC13 .. Btn 1 .. On board Button
+
+- LED
+- PG00 .. LED 0 .. On Board LED
+
+- Microphone - INMP441 Pre-Soldered I2S Omnidirectional Microphone Module
+- PE12 .. SAI 1 SCK A .. clock
+- PE13 .. SAI 1 FS A .. word select
+- PE11 .. SAI 1 SD A .. data
+
+- Speaker - Adafruit I2S 3W Class D Amplifier Breakout - MAX98357A
+- PG01 .. SAI 2 SCK B .. clock
+- PG02 .. SAI 2 FS B .. word select
+- PA03 .. SAI 2 SD B .. data
+
+2026-11-20
+Handoff Summary
+- main2 / Speaker_Test () .. produces an audiable sound from the speaker
+- main () .. has a memory fault after calling get_button_state ()
+
+- The next step is to capture audio and play it back
+- State the order in which devices and registers must be initialized
+- Confirm the code is being initialized properly
+- Always state the function name when suggesting changes to code fragments
+- Search for a known good working example for the target system
+
+2026-11-23
+Handoff Summary — STM32N657X0H3Q Bare-Metal Audio & Ethernet Project:
+- MCU / Setup: STM32N657X0H3Q (Cortex-M55, Secure AXI SRAM at 0x34000000), bare-metal CMSIS register programming (no HAL).
+- Critical Vector Table & Interrupt Fix (SOLVED):
+  * Must set SCB->VTOR = (uint32_t)g_pfnVectors; (__DSB(); __ISB();) at the top of main() before enabling IRQs, otherwise interrupts jump to Boot ROM (0x18000d0c) or XSPI flash (0x701b4ec6).
+  * Startup vector names in startup_stm32n657x0hxq.s are GPDMA1_CH0_IRQHandler and GPDMA1_CH1_IRQHandler.
+- Working Single-Board Audio Pipeline (SOLVED):
+  * Shared header: Audio_Common.h (AUDIO_SAMPLE_RATE_HZ = 25000U, STEREO_FRAMES_PER_BLOCK = 256U, AUDIO_MAX_TRACK_WORDS = 32768U in AXISRAM1/2).
+  * Button/LED: PC13 (active-high with internal pull-down) records while held; PG00 LED indicates recording.
+  * Microphone (INMP441, L/R tied to GND): SAI2_Block_B Master Receiver (AF10 on PE12=SCK, PE13=FS, PE11=SD), GPDMA1 Channel 0 (req 94) -> dma_mic_buffer -> recorded_track.
+  * Speaker (MAX98357A, L/R tied to 3.3V): SAI1_Block_B Master Transmitter (AF6 on PG01=SCK, PG02=FS, PA03=SD), GPDMA1 Channel 1 (req 92) circular linked-list ping-pong DMA from speaker_dma_buf.
+  * Clean DMA shutdown requires suspend-then-reset sequence (DMA_CCR_SUSP -> wait DMA_CSR_SUSPF -> DMA_CCR_RESET) before disabling SAIEN.
+- Next Milestone:
+  * Configure bare-metal ETH MAC + DMA on STM32N657X0H3Q to transport recorded audio over Ethernet from Board 1 to Board 2 for playback.
+
+2026-11-25
+Handoff Summary — STM32N657X0H3Q Bare-Metal Audio & Ethernet Project:
+- MCU / Setup: STM32N657X0H3Q (Cortex-M55, Secure AXI SRAM at 0x34000000), bare-metal CMSIS register programming (no HAL).
+- Critical System & Power Fixes (SOLVED):
+  * Set SCB->VTOR = (uint32_t)g_pfnVectors; (__DSB(); __ISB();) at the top of main() before enabling IRQs.
+  * Power up VDDIO2/3/4/5 independent I/O rails via PWR->SVMCR1/2/3 at top of main() so Port F (ETH) and Port G (Speaker/LEDs) are powered regardless of boot/FSBL state.
+  * Keep large frame buffers (e.g., tx_pkt[1044], rx_pkt[1200]) static in .bss rather than on the stack to avoid Cortex-M55 MSPLIM stack-limit faults.
+- Modular Project Structure:
+  * LEDs.c/.h: Atomic BSRR drivers for NUCLEO-N657X0-Q onboard LEDs: Green (PG00, active-high), Blue (PG08, active-high), Red (PG10, active-LOW: BR10=ON, BS10=OFF).
+  * HeartBeat.c/.h: SysTick 1 ms interrupt toggling Blue LED (PG08) every 500 ms (1 Hz).
+  * Button.c/.h: PC13 input with internal pull-down (active-high).
+  * Microphone.c/.h: INMP441 (L/R tied to GND -> Left slot active, Right slot 0), SAI2_Block_B Master Receiver (AF10 on PE12=SCK, PE13=FS, PE11=SD), GPDMA1 Channel 0 (req 94) -> dma_mic_buffer.
+  * Speaker.c/.h: MAX98357A (L/R tied to 3.3V), SAI1_Block_B Master Transmitter (AF6 on PG01=SCK, PG02=FS, PA03=SD), GPDMA1 Channel 1 (req 92) circular linked-list ping-pong DMA from speaker_dma_buf.
+  * Ethernet.c/.h: Bare-metal ETH1 RMII + LAN8742A PHY + Normal TX/RX DMA descriptors (EtherType 0x88B5).
+- Current Verified State & Next Step:
+  * Single-board audio capture & playback works cleanly on all boards (~25 kHz LRC).
+  * 64-byte raw 0x88B5 Ethernet frames transmit & toggle Red LED (PG10) between boards over Netgear FS608 v3 switch and appear in Wireshark.
+  * 1044-byte frames (both audio and PING+0xA5 test frames) transmit onto the wire and verify cleanly in Wireshark, but Board 2 Red LED does not toggle yet.
+  * Next Step: Breakpoint on `if ((len >= 18U) && ...)` in `ETH1_PingPong_Test()` (`Ethernet.c`) on Board 2 to inspect `len` and `rx_descs[0].RDES3` (checking whether RBSZ / descriptor splitting or RDES3 flags drop 1044-byte frames).
+
+
+================================================================================
+2026-11-29 — STM32N657X0H3Q Bare-Metal Ethernet Door Intercom Handoff
+================================================================================
+
+1. MCU & CRITICAL BARE-METAL SYSTEM FIXES (VERIFIED — DO NOT BREAK)
+--------------------------------------------------------------------------------
+- MCU: STM32N657X0H3Q (Cortex-M55, Secure AXI SRAM at 0x34000000), NUCLEO-N657X0-Q
+  (MB1940), pure bare-metal CMSIS register programming (no HAL).
+- Vector Table & IRQs (`System_Init()`):
+  * `SCB->VTOR = (uint32_t)g_pfnVectors; __DSB(); __ISB();` before `__enable_irq()`.
+  * Startup ISR names: `GPDMA1_CH0_IRQHandler` (Mic), `GPDMA1_CH1_IRQHandler`
+    (Speaker), `SysTick_Handler` (1 ms HeartBeat).
+- Independent I/O Power Rails (`VDDIO2/3/4/5`):
+  * Enable `RCC_AHB4ENR_PWREN` and set `PWR->SVMCR1` (`VDDIO4SV`), `PWR->SVMCR2`
+    (`VDDIO5SV`), `PWR->SVMCR3` (`VDDIO2SV | VDDIO3SV`) at top of `System_Init()`,
+    otherwise Port F (ETH1 RMII) and Port G (Speaker/LEDs) stay unpowered.
+- Cortex-M55 Stack Limit (`MSPLIM`):
+  * Keep large buffers (`tx_pkt`, `rx_pkt`, `recorded_track`, `speaker_dma_buf`)
+    `static` or global in `.bss` (AXI SRAM). Stack allocations > 1 KB trigger an
+    immediate `MSPLIM` hardware stack-limit fault.
+- Onboard LEDs (`LEDs.c/.h`):
+  * `PG00` (LD1 Green): Active-HIGH (`BS0`=ON, `BR0`=OFF) — PTT TX active.
+  * `PG08` (LD2 Blue):  Active-HIGH (`BS8`=ON, `BR8`=OFF) — 1 Hz SysTick Heartbeat.
+  * `PG10` (LD3 Red):   Active-LOW  (`BR10`=ON, `BS10`=OFF) — RX / Call state.
+- Onboard User Button (`Button.c/.h`):
+  * `PC13`: Input with internal pull-down (`PUPDR = 10`), active-HIGH (PTT).
+
+2. WORKING AUDIO & ETHERNET SUBSYSTEMS (VERIFIED POINT-TO-POINT)
+--------------------------------------------------------------------------------
+- Audio (~25 kHz LRC, PCLK2 = 64 MHz, MCKDIV = 10):
+  * Mic (INMP441, `L/R = GND`): `SAI2_Block_B` Master RX (`AF10` on `PE12=SCK`,
+    `PE13=FS`, `PE11=SD`), `GPDMA1_Channel0` (req 94) -> Left slot active, Right=0.
+  * Speaker (MAX98357A, `L/R = 3.3V`): `SAI1_Block_B` Master TX (`AF6` on
+    `PG01=SCK`, `PG02=FS`, `PA03=SD`), `GPDMA1_Channel1` (req 92) circular
+    linked-list ping-pong DMA (`speaker_ll_node`, 32-byte aligned + D-Cache clean).
+  * Note: Changing `<< 10` digital gain boost in `Speaker_ServiceLiveStream()`
+    to `<< 8` prevents loud-peak clipping/scratchiness.
+- Ethernet Layer-2 (`Ethernet.c/.h`, EtherType `0x88B5`):
+  * ETH1 RMII (`AF11` on `PF4, PF5, PF7, PF10..PF15, PG11`) + Microchip LAN8742A
+    PHY (`DS00001989A`). Tested & working both via switch and direct 1-cable
+    point-to-point (Auto-MDIX) up to 1100-byte frames.
+  * Critical MTL FIFO Fix: Must set `(7UL << ETH_MTLTXQxOMR_TQS_Pos)` and
+    `(7UL << ETH_MTLRXQxOMR_RQS_Pos)` (2048-byte FIFOs); `RQS=0` caps RX at 209B.
+  * Critical RX Ring Fix: Update `DMACRXDTPR = (uint32_t)&rx_descs[rx_idx]` and
+    clear sticky `RBU` (`DMACSR = (1UL << 7U)`) after every received frame.
+
+3. CONTIGUOUS PIN MAP FOR INTERCOM EXPANSION (`GPIOD` & `GPIOE`)
+--------------------------------------------------------------------------------
+- Board Assignment (`BoardID.c/.h`, `PD00..PD03`, Internal Pull-Up, Jumper->GND=0):
+  * `PD00`: `BOARD_FRONT_DOOR` (Building Door Station)
+  * `PD01`: `BOARD_TENANT_A`   (Tenant 1)
+  * `PD02`: `BOARD_TENANT_B`   (Tenant 2)
+  * `PD03`: `BOARD_TENANT_C`   (Tenant 3)
+- Keypads (`PD04..PD10`):
+  * Door 3x4 Matrix (`KeyPad_3x4.c/.h`): `PD04..PD06` = Col 1..3 (Outputs),
+    `PD07..PD10` = Row 1..4 (Pull-Down Inputs).
+  * Tenant 1x4 (`KeyPad_1x4.c/.h`): Common -> `GND`, `PD04..PD07` = Keys '1'..'4'
+    (Pull-Up Inputs: '1'=Answer, '2'=Cancel, '3'=Open Door, '4'=Spare).
+- Elegoo LCD1602 (`LCD.c/.h`, 4-bit mode, `R/W` tied to `GND`, skips `PE05/PE06` VCP):
+  * `PE00`=RS, `PE01`=E, `PE02`=D4, `PE03`=D5, `PE04`=D6, `PE07`=D7.
+  * (Optional 8-bit `LCD_8bit.c/.h` saved aside using `PE00..04, 07, 09, 10, 14, 15`).
+  * Important: Do NOT touch `SysTick` inside LCD delays (`HeartBeat.c` owns SysTick).
+- Door Lock (`DoorLock.c/.h` -> Adafruit #5648 MOSFET Driver -> 12V 0.8A Solenoid):
+  * `PE08` (Active-HIGH output, non-blocking 3000 ms pulse via `DoorLock_Service()`).
+
+4. UNIFIED INTERCOM ARCHITECTURE & EXACT NEXT STEPS
+--------------------------------------------------------------------------------
+- Module Layout Created:
+  * `System.c/.h`: Runs `System_Init()`, reads `get_BoardID()`, dispatches to
+    `Building_Run()` (`BOARD_FRONT_DOOR`) or `Tenant_Run()` (`BOARD_TENANT_A/B/C`).
+  * `CallState.h`: `CALL_STATE_IDLE`, `CALL_STATE_UPDATE_LCD`, `CALL_STATE_KEY_DOWN`,
+    `CALL_STATE_KEY_UP`, `CALL_STATE_CALL`, `CALL_STATE_WAITING`,
+    `CALL_STATE_ANSWERED`, `CALL_STATE_OPEN_DOOR`, `CALL_STATE_CANCELLED`,
+    `CALL_STATE_SCANNING_UNITS`.
+  * `Building.c/.h` & `Tenant.c/.h`: State machines + fixed 16-row LCD message
+    bank (`MESSAGE_HELLOWWORLD=0`, dynamic tenants=`2..7`, `MESSAGE_CALLING=8`,
+    `MESSAGE_ANSWERED=10`, `MESSAGE_WELCOME=12`, `MESSAGE_DOOR_UNLOCKED=14`).
+- Immediate Next Tasks in Fresh Thread:
+  1. Finalize refactored `Ethernet.c/.h` with FourCC human-readable ASCII commands
+     (`IDNT`, `HERE`, `CALL`, `ANSW`, `OPEN`, `CNCL`, `AUDI`) + `src_id`/`dst_id`.
+  2. Add non-blocking ringtone generator (`Speaker_StartRing()`,
+     `Speaker_ServiceRing()`, `Speaker_StopRing()`) to `Speaker.c/.h`.
+  3. Compile & bench-test `Building` <-> `Tenant` call, ring, PTT voice, and
+     door unlock end-to-end.
+================================================================================
+
+
+================================================================================
+2026-11-29 — STM32N657X0H3Q Bare-Metal Ethernet Door Intercom Handoff
+================================================================================
+
+1. PROJECT OVERVIEW & HARDWARE ARCHITECTURE
+--------------------------------------------------------------------------------
+- MCU: STM32N657X0H3Q (Cortex-M55, Secure AXI SRAM at 0x34000000), NUCLEO-N657X0-Q
+  (MB1940), pure bare-metal CMSIS register programming (no HAL).
+- Single Binary Architecture:
+  * Identical firmware flashes onto every board.
+  * `System_Init()` initializes all shared hardware once, reads 4-pin `BoardID`
+    bank (`PD00..PD03`), and initializes role-specific peripherals.
+  * `System_Run()` dispatches by `get_BoardID()` to `Building_Run()` (Door
+    Station) or `Tenant_Run()` (Tenant Station), or flags `HeartBeat_setError()`
+    if no jumper is set (`BOARD_NOTSET`).
+
+2. VERIFIED BARE-METAL SYSTEM & REGISTER FIXES (DO NOT BREAK)
+--------------------------------------------------------------------------------
+- Vector Table & IRQs (`System_Init()`):
+  * `SCB->VTOR = (uint32_t)g_pfnVectors; __DSB(); __ISB();` before `__enable_irq()`.
+  * Startup ISR names: `GPDMA1_CH0_IRQHandler` (Mic), `GPDMA1_CH1_IRQHandler`
+    (Speaker), `SysTick_Handler` (1 ms HeartBeat).
+- Independent I/O Power Rails (`VDDIO2/3/4/5`):
+  * Enable `RCC_AHB4ENR_PWREN` and set `PWR->SVMCR1` (`VDDIO4SV`), `PWR->SVMCR2`
+    (`VDDIO5SV`), `PWR->SVMCR3` (`VDDIO2SV | VDDIO3SV`) at top of `System_Init()`,
+    otherwise Port F (ETH1 RMII) and Port G (Speaker/LEDs) stay unpowered.
+- Cortex-M55 Stack Limit (`MSPLIM`):
+  * Keep large buffers (`tx_pkt`, `rx_pkt`, `recorded_track`, `speaker_dma_buf`)
+    `static` or global in `.bss` (AXI SRAM). Stack allocations > 1 KB trigger an
+    immediate `MSPLIM` hardware stack-limit fault.
+- Onboard LEDs (`LEDs.c/.h`):
+  * `PG00` (LD1 Green): Active-HIGH (`BS0`=ON, `BR0`=OFF) — PTT TX active.
+  * `PG08` (LD2 Blue):  Active-HIGH (`BS8`=ON, `BR8`=OFF) — 1 Hz SysTick HeartBeat.
+  * `PG10` (LD3 Red):   Active-LOW  (`BR10`=ON, `BS10`=OFF) — RX / Call / Error blink.
+- Onboard User Button (`Button.c/.h`):
+  * `PC13`: Input with internal pull-down (`PUPDR = 10`), active-HIGH (half-duplex PTT).
+- HeartBeat (`HeartBeat.c/.h`):
+  * 1 ms SysTick interrupt (`Heartbeat_Init(64000000U)`), `Heartbeat_GetTickMs()`,
+    and `HeartBeat_setError()` (blinks Red LED at 1 Hz alongside Blue LED).
+  * Note: LCD delays must use spin-loops and NEVER modify `SysTick` registers.
+
+3. CONTIGUOUS PIN MAP (`GPIOD` & `GPIOE`)
+--------------------------------------------------------------------------------
+- Board Assignment (`BoardID.c/.h`, `PD00..PD03`, Internal Pull-Up, Jumper->GND=0):
+  * `PD00`: `BOARD_FRONT_DOOR` (Building Door Station)
+  * `PD01`: `BOARD_TENANT_A`   (Tenant 1)
+  * `PD02`: `BOARD_TENANT_B`   (Tenant 2)
+  * `PD03`: `BOARD_TENANT_C`   (Tenant 3)
+- Keypads (`PD04..PD10`):
+  * Door 3x4 Matrix (`KeyPad_3x4.c/.h`): `PD04..PD06` = Col 1..3 (Outputs),
+    `PD07..PD10` = Row 1..4 (Pull-Down Inputs).
+  * Tenant 1x4 (`KeyPad_1x4.c/.h`): Common -> `GND`, `PD04..PD07` = Keys '1'..'4'
+    (Pull-Up Inputs: '1'=Answer, '2'=Cancel, '3'=Open Door, '4'=Spare).
+- Elegoo LCD1602 (`LCD.c/.h`, 4-bit mode, `R/W` tied to `GND`, skips `PE05/PE06` VCP):
+  * `PE00`=RS, `PE01`=E, `PE02`=D4, `PE03`=D5, `PE04`=D6, `PE07`=D7.
+  * (Optional 8-bit `LCD_8bit.c/.h` kept aside using `PE00..04, 07, 09, 10, 14, 15`).
+- Door Lock (`DoorLock.c/.h` -> Adafruit #5648 MOSFET Driver -> 12V 0.8A Solenoid):
+  * `PE08` (Active-HIGH output, non-blocking 3000 ms pulse via `DoorLock_Service()`).
+- Audio (~25 kHz LRC, PCLK2 = 64 MHz, MCKDIV = 10):
+  * Mic (INMP441, `L/R = GND`): `SAI2_Block_B` Master RX (`AF10` on `PE12=SCK`,
+    `PE13=FS`, `PE11=SD`), `GPDMA1_Channel0` (req 94) -> Left slot active, Right=0.
+  * Speaker (MAX98357A, `L/R = 3.3V`): `SAI1_Block_B` Master TX (`AF6` on
+    `PG01=SCK`, `PG02=FS`, `PA03=SD`), `GPDMA1_Channel1` (req 92) circular
+    linked-list ping-pong DMA (`speaker_ll_node`).
+  * Note: Use `<< 8` gain boost (not `<< 10`) in `Speaker_ServiceLiveStream()` to
+    prevent peak clipping.
+- Ethernet Layer-2 (`Ethernet.c/.h`, EtherType `0x88B5`):
+  * ETH1 RMII (`AF11` on `PF4, PF5, PF7, PF10..PF15, PG11`) + LAN8742A PHY.
+  * Keep `Ethernet_GPIO_Init()` before `Ethernet_Clock_Init()` (releases ETH1 reset),
+    and keep `ETH1->MACMDIOAR` in `Ethernet_Init()` after `Ethernet_Set_Secure_Privileges()`.
+  * Critical MTL FIFO Fix: `(7UL << ETH_MTLTXQxOMR_TQS_Pos)` and
+    `(7UL << ETH_MTLRXQxOMR_RQS_Pos)` (2048-byte FIFOs); `RQS=0` caps RX at 209B.
+  * Critical RX Ring Fix: Update `DMACRXDTPR = (uint32_t)&rx_descs[rx_idx]` and
+    clear sticky `RBU` (`DMACSR = (1UL << 7U)`) after every received frame.
+
+4. LAYER-2 INTERCOM PROTOCOL & STATE MACHINES
+--------------------------------------------------------------------------------
+- FourCC Human-Readable ASCII Commands (`Commands.h` / `Ethernet.h`):
+  * `CMD_IDENT` (`"IDNT"`), `CMD_HERE` (`"HERE"`), `CMD_AUDIO` (`"AUDI"`),
+    `CMD_CALL` (`"CALL"`), `CMD_ANSWER` (`"ANSW"`), `CMD_OPEN` (`"OPEN"`),
+    `CMD_CANCEL` (`"CNCL"`).
+- `CallState.h`:
+  * `CALL_STATE_IDLE`, `CALL_STATE_UPDATE_LCD`, `CALL_STATE_KEY_DOWN`,
+    `CALL_STATE_KEY_UP`, `CALL_STATE_CALL`, `CALL_STATE_WAITING`,
+    `CALL_STATE_ANSWERED`, `CALL_STATE_OPEN_DOOR`, `CALL_STATE_CANCELLED`,
+    `CALL_STATE_SCANNING_UNITS`.
+- Fixed LCD Message Bank (`Building.c`):
+  * `MESSAGE_HELLOWWORLD=0`, dynamic online tenants=`2..7`, `MESSAGE_CALLING=8`,
+    `MESSAGE_ANSWERED=10`, `MESSAGE_WELCOME=12`, `MESSAGE_DOOR_UNLOCKED=14`.
+
+5. CURRENT STATUS & NEXT STEP IN FRESH THREAD
+--------------------------------------------------------------------------------
+- Status: All driver and state-machine files (`System`, `BoardID`, `HeartBeat`,
+  `LEDs`, `Button`, `KeyPad_3x4`, `KeyPad_1x4`, `LCD`, `DoorLock`, `Speaker`,
+  `AudioWaves`, `Microphone`, `Ethernet`, `Commands`, `CallState`, `Building`,
+  `Tenant`) are written and currently working through compiler errors/warnings.
+- Next Step: Paste the STM32CubeIDE build error output (or remaining refactored
+  files) to finish clearing compiler errors, then flash and bench-test the full
+  Building <-> Tenant call, ringtone, PTT audio, and door unlock flow.
+================================================================================
+
+
+================================================================================
+TASK HANDOFF SUMMARY — STM32N657X0H3Q Ethernet Door Intercom (Dec 1, 2026)
+================================================================================
+
+1. CURRENT PROJECT STATUS (0 COMPILER/LINKER ERRORS)
+--------------------------------------------------------------------------------
+- Unified single-binary firmware (`Audio657_Appli.elf`) compiles & links cleanly.
+- Test harness refactored out of production drivers into dedicated test modules:
+  * `Speaker_Tests.c/.h`, `Microphone_Test.c/.h`, `Ethernet_Test.c/.h`
+  * Controlled via `static int nTest` selectors in `System.c`, `Building.c`, `Tenant.c`.
+
+2. HARDWARE & SUBSYSTEMS VERIFIED WORKING
+--------------------------------------------------------------------------------
+[x] Board ID (`BoardID.c`):
+    - Pins `PC04` (Front Door), `PC05` (Tenant A), `PC00` (Tenant B), `PC03` (Tenant C)
+      with internal pull-ups (`01`) and active-low jumper to `GND`. Verified `Pin 1`
+      and all others cleanly.
+[x] 16x2 LCD (`LCD.c`):
+    - 4-bit ribbon wiring verified: `PH04=RS`, `PC10=E`, `PF06=D7`, `PA02=D6`,
+      `PC12=D5`, `PH02=D4`, `R/W=GND`, `V0=GND` (or pot), `VDD=5V`, Backlight `A`
+      via resistor to `5V`. Displays crisp 2-line text.
+[x] Speaker (`Speaker.c` — SAI1_Block_B + GPDMA1_CH1 circular 3-word node):
+    - Pins `PG01=SCK`, `PG02=FS`, `PA03=SD`, MAX98357A `SD=VCC`.
+    - Consolidated `Speaker_Start_Hardware()` / `Speaker_Stop_Hardware()` helpers,
+      `SCB_CleanDCache_by_Addr()` post-fill ordering, and safe `SUSP -> RESET` guard
+      in `Start_Speaker_Circular_DMA()`.
+[x] INMP441 Microphone (`Microphone.c` — SAI2_Block_B + GPDMA1_CH0):
+    - Pins `PE12=SCK`, `PE13=FS`, `PE11=SD`, `VDD=3.3V`, `L/R=GND` (star-grounded).
+    - `Microphone_Test()` (`nTest = 5`) verified: Blue button (`PC13`) records
+      voice cleanly and plays back clearly through speaker on release.
+[x] Layer-2 Ethernet (`Ethernet.c` — ETH1 RMII + LAN8742A PHY, EtherType 0x88B5):
+    - `Ethernet_GPIO_Init()` + `Ethernet_Set_Secure_Privileges()` run before
+      `Ethernet_Clock_Init()` reset release; `!Ethernet_Find_PHY()` fixed.
+    - Link stable; `Ethernet_Test_2()` LED ping-pong toggle test verified.
+
+3. NEXT STEPS FOR TOMORROW (DEC 2, 2026)
+--------------------------------------------------------------------------------
+[ ] Step 1: Verify `Ethernet_Test_3()` (`nTest = 8` in `System.c`)
+    - Confirm live half-duplex PTT voice streaming (`bool speaker_streaming` guard
+      + safe DMA reset) works smoothly between Board 1 and Board 2.
+    - Ensure that same `bool speaker_streaming` guard is present inside
+      `CALL_STATE_ANSWERED` in both `Building.c` and `Tenant.c`.
+[ ] Step 2: Standalone Keypad & Door Lock Verification (`nTest = 0` in `System.c`)
+    - Tenant Board (`PC05 -> GND`): Test `KeyPad_1x4` (`PD05='1' Answer`, `PE10='2' Cancel`,
+      `PE00='3' Door Unlock`, `PE09='4' Spare`, `PD00=GND Common`) via `nTest = 1`
+      in `Tenant.c` (`KeyPad_1x4_Test()`).
+    - Building Board (`PC04 -> GND`): Test `KeyPad_3x4` (`PD00, PD08, PD09` cols;
+      `PD05, PE10, PE00, PE09` rows) scrolling (`*` Up, `#` Down) and `DoorLock`
+      solenoid (`PE08` MOSFET trigger for 3.0s on `CALL_STATE_OPEN_DOOR`).
+[ ] Step 3: 2-Board Integration Test (`Building` <-> `Tenant A`)
+    - Auto-discovery (`CMD_IDENT` -> `CMD_HERE`), call initiation (`CMD_CALL`),
+      ringtone cadence on both boards, cancel (`CMD_CANCEL`), answer (`CMD_ANSWER`),
+      two-way half-duplex voice (`CMD_AUDIO`), and remote door unlock (`CMD_OPEN`).
+[ ] Step 4: Full 4-Board System Test
+    - Connect Building (`PC04->GND`), Tenant A (`PC05->GND`), Tenant B (`PC00->GND`),
+      and Tenant C (`PC03->GND`) through Ethernet switch; verify targeted calling,
+      isolated ring/audio routing (`dst_ID`), and door unlock from each unit.
+================================================================================

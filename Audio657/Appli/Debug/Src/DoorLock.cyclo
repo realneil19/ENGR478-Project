@@ -1,0 +1,6 @@
+../Src/DoorLock.c:42:6:DoorLock_Init	1
+../Src/DoorLock.c:75:6:DoorLock_Open	1
+../Src/DoorLock.c:85:6:DoorLock_Close	1
+../Src/DoorLock.c:94:6:DoorLock_Service	3
+../Src/DoorLock.c:103:6:DoorLock_Toggle	1
+../Src/DoorLock.c:113:6:DoorLock_IsOpen	1

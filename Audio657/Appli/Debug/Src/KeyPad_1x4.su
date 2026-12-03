@@ -1,0 +1,2 @@
+../Src/KeyPad_1x4.c:20:6:KeyPad_1x4_Init	4	static
+../Src/KeyPad_1x4.c:63:15:get_KeyPad_1x4_state	4	static

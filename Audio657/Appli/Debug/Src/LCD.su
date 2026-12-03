@@ -1,0 +1,12 @@
+../Src/LCD.c:14:13:LCD_GPIO_Init	4	static
+../Src/LCD.c:56:13:LCD_Delay_us	24	static
+../Src/LCD.c:61:13:LCD_Delay_ms	24	static
+../Src/LCD.c:69:13:LCD_Set_RS	16	static
+../Src/LCD.c:75:13:LCD_Pulse_E	8	static
+../Src/LCD.c:86:13:LCD_WriteNibble	16	static
+../Src/LCD.c:105:13:LCD_WriteByte	16	static
+../Src/LCD.c:120:6:LCD_Init	8	static
+../Src/LCD.c:143:6:LCD_Clear	8	static
+../Src/LCD.c:148:6:LCD_SetCursor	24	static
+../Src/LCD.c:157:6:LCD_Print	24	static
+../Src/LCD.c:167:6:LCD_PrintLine	24	static

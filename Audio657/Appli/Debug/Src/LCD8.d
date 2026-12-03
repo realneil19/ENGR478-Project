@@ -1,0 +1,21 @@
+Src/LCD8.o: ../Src/LCD8.c \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Device/ST/STM32N6xx/Include/stm32n657xx.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_version.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_compiler.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_gcc.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv8m_mpu.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv8m_pmu.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv7m_cachel1.h \
+ /home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Device/ST/STM32N6xx/Include/system_stm32n6xx.h \
+ ../Src/LCD8.h
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Device/ST/STM32N6xx/Include/stm32n657xx.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/core_cm55.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_version.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_compiler.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/cmsis_gcc.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv8m_mpu.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv8m_pmu.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Include/m-profile/armv7m_cachel1.h:
+/home/mfuhrman/STM32CubeIDE/workspace_2.2.0/Audio657/Drivers/CMSIS/Device/ST/STM32N6xx/Include/system_stm32n6xx.h:
+../Src/LCD8.h:

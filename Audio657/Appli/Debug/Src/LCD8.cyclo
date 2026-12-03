@@ -1,0 +1,10 @@
+../Src/LCD8.c:7:13:LCD8_Delay_us	2
+../Src/LCD8.c:12:13:LCD8_Delay_ms	2
+../Src/LCD8.c:20:13:LCD8_WritePin	2
+../Src/LCD8.c:26:13:LCD8_WriteByte	5
+../Src/LCD8.c:48:6:LCD8_Init	2
+../Src/LCD8.c:80:6:LCD8_Clear	1
+../Src/LCD8.c:85:6:LCD8_SetCursor	4
+../Src/LCD8.c:94:6:LCD8_Print	4
+../Src/LCD8.c:103:6:LCD8_PrintLine	6
+../Src/LCD8.c:122:6:LCD8_Test	1
