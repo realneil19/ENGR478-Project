@@ -1,0 +1,190 @@
+
+=====
+
+Devices:
+MCU: NUCLEO-N657X0-Q
+Display: 757-NHD-2.4-240320AF-CSXP-ND with newhaven-display-intl/NHD-FFC40/2165899
+KeyPad: 
+	adafruit-industries-llc/419/5353596
+	adafruit-industries-llc/1332/10670106
+Audio In: INMP441 Pre-Soldered I2S Omnidirectional Microphone Module
+Audio Out: Adafruit I2S 3W Class D Amplifier Breakout - MAX98357A
+Camera: 1188-CAMERA-OV2640-ND and/or Treedix 2 pcs OV2640 Camera Module
+Door Lock: Adafruit MOSFET Driver - For Motors, Solenoids 5648
+
+
+=====
+
+file:///home/mfuhrman/Downloads/NUCLEO-H753ZI.pdf
+
+EVK407I, STM32F4 Development Board
+https://www.waveshare.com/evk407i.htm?srsltid=AfmBOooe96pS0ts1X266XTzX9XWuIwni0mshKLLifpLIVzlYZXjXjwVFX6w
+
+STM32 Nucleo-144 development board with STM32N657X0 MCU, SMPS, supports Arduino, and ST morpho connectivity
+https://www.st.com/en/evaluation-tools/nucleo-n657x0-q.html?ecmp=tt9470_gl_link_feb2019&rt=db&id=DB3171
+
+497-NUCLEO-N657X0-Q-ND
+https://www.digikey.com/en/products/detail/stmicroelectronics/NUCLEO-N657X0-Q/25724056
+
+STM Nucleo-144 boards data brief
+file:///home/mfuhrman/Downloads/nucleo-f207zg.pdf
+
+User Manual -  NUCLEO-N657X0-Q
+https://www.st.com/resource/en/user_manual/dm01122391.pdf
+https://www.st.com/resource/en/user_manual/dm01122391.pdf
+
+3.2" TFT LCD Model HY320 RGB
+https://www.waveshare.com/img/devkit/accBoard/conn-open/Open-ucosii-1.jpg
+
+=====
+
+Newhaven Display Intl
+757-NHD-2.4-240320AF-CSXP-ND
+https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-2.4-240320AF-CSXP/22204988
+https://newhavendisplay.com/content/specs/NHD-2.4-240320AF-CSXP.pdf
+
+=====
+
+Elgoo 2.25 LCD 1602 UNO
+https://wiki.elegoo.com/oshw-getting-started-&-kits/lcd1602
+
+=====
+
+Adafruit Industries LLC 1528-6393-ND
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/6393/27545860
+Detailed Description
+	
+Graphic LCD Display Module Black, Red, White TFT - Electronic Paper Display (EPD) I2C, MCU, SPI 2.66" (67.56mm) 296 x 152
+
+Data Sheet
+https://cdn-shop.adafruit.com/product-files/6393/P6393+C22273-001_datasheet_ZJY296152-0266EABMFGN-R.pdf
+
+=====
+
+40 x 4 lines
+Newhaven Display Intl NHD-0420DZ-FL-GBW
+https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-0420DZ-FL-GBW/1701236
+
+Standard LCD 20x4 + extras - white on blue
+https://www.adafruit.com/product/198?srsltid=AfmBOooVJsaYLXvu1nd2oUPFGCHtvHa1Jgypb-Q4VhK_DR4hSOBCJCSF7jk
+
+=====
+
+Membrane 3x4 Matrix Keypad + extras - 3x4
+https://www.adafruit.com/product/419?srsltid=AfmBOooOsIBYEPdAbk2M4ZSEQLFHDy5skMsSfbSQfvfEKi_qv6d4Kdan82Y
+https://www.youtube.com/watch?v=6NliwrEItoY
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/419/5353596
+
+Membrane 1x4 Keypad + Extras
+https://www.adafruit.com/product/1332
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/1332/10670106
+https://www.youtube.com/watch?v=61jC4nUQyDc&t=133s
+
+=====
+
+Microphone
+INMP441 Pre-Soldered I2S Omnidirectional Microphone Module
+https://shillehtek.com/products/inmp441-i2s-omnidirectional-microphone-module-with-soldering?variant=52384304660767&country=US&currency=USD&utm_medium=product_sync&utm_source=google&utm_content=sag_organic&utm_campaign=sag_organic&srsltid=AfmBOopMSih2cTTssN95nrfAfb0Id2hSxjn1QExzoTQan-ykZBchx3AhElA
+
+=====
+
+Speaker
+36mm Speaker w/ Wires - 8 Ohm 2 Watt
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/6486/29694598
+https://www.adafruit.com/product/6486?gad_source=1&gad_campaignid=23986111167&gclid=Cj0KCQjwteTUBhD4ARIsAEYjs3qoj_zd3aBIED4URQd0aO89W_319gtSTA5zBKBeJ8JqTKto57ik0cQaAgCyEALw_wcB
+
+=====
+
+Door Lock
+
+Unique Bargains DC 12V 0.8A 11.4mm Electromagnetic Solenoid Lock Assembly for Electirc Lock Cabinet Door Lock
+https://www.lowes.com/pd/Unique-Bargains-DC-12V-0-8A-11-4mm-Electromagnetic-Solenoid-Lock-Assembly-for-Electirc-Lock-Cabinet-Door-Lock/5017404877?user=shopping&feed=yes
+
+=====
+
+Power Adapter
+
+Adafruit MOSFET Driver - For Motors, Solenoids, LEDs, etc - STEMMA JST PH 2mm
+https://www.adafruit.com/product/5648
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/5648/17282414
+
+=====
+
+
+AMP
+Adafruit I2S 3W Class D Amplifier Breakout - MAX98357A
+https://www.adafruit.com/product/3006?srsltid=AfmBOooscfBoBrnsr9-_ZNDSEOG3Pzo87ala0Z3VueO2AestqfPU0eCk2_U
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/3006/6058477
+
+====
+
+Camera
+
+OV2640 – Specs, Datasheets, Cameras, Features, Alternatives
+https://blog.arducam.com/ov2640/
+https://www.digikey.com/en/products/detail/olimex-ltd/CAMERA-OV2640/23330968
+1188-CAMERA-OV2640-ND
+
+=====
+
+Display that can keep up with the camera stream
+2.8" TFT Display with Resistive Touchscreen
+https://www.adafruit.com/product/1774?srsltid=AfmBOoq3uSGdcLahNiM0hGs9aARKbyBJrl0_gIhYYciR2Ll91xXlbdO0a_I
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/1774/9558635?s=N4IgTCBcDaIIYBM4DMBOBXAlgFwAQEYB2QgFlxAF0BfIA
+
+=====
+
+Harwin Inc. D01-9923246 CONN SIL HDR MALE PIN 32POS TIN
+https://www.digikey.com/en/products/detail/harwin-inc/D01-9923246/3918909
+https://content.harwin.com/m/0351a4d2df127c05/original/DRG-00093-Technical-Drawing-Datasheet-D01-992-pdf.pdf
+
+
+=====
+
+Treedix 2 pcs OV2640 Camera Module CMOS 2MP Camera Optical Lens Mini Camera Module
+https://www.walmart.com/ip/Treedix-2-pcs-OV2640-Camera-Module-CMOS-2MP-Camera-Optical-Lens-Mini-Camera-Module/2851272919?wmlspartner=wlpa&selectedSellerId=101292976&adid=222222222272851272919_101292976_199492704626_24219758109&wl0=&wl1=g&wl2=c&wl3=823751273895&wl4=aud-2230653093054:pla-2449037643288&wl5=9031939&wl6=&wl7=&wl8=&wl9=pla&wl10=736863071&wl11=online&wl12=2851272919_101292976&veh=sem&gad_source=1&gad_campaignid=24219758109&gclid=CjwKCAjw_KjVBhAHEiwAnC0N9NMOWBC4phubz6lySUqh2eRIsqNiZ8N2UFDZzc-jh07cdmX61uts0xoCEWUQAvD_BwE
+
+
+=====
+
+Display Adapter
+https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-FFC40/2165899
+
+=====
+
+> 1188-CAMERA-OV2640-ND
+
+ADAFRUIT OV5640 CAMERA BREAKOUT
+1528-5841-ND
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/5841/22163748?gclsrc=aw.ds&gad_source=1&gad_campaignid=20243136172&gclid=CjwKCAjw_KjVBhAHEiwAnC0N9GKVHNbiNcP-iHldV_dqS2F5GMvCMLF50oPjCYFrdO4luiiEyW7oxRoCxfQQAvD_BwE
+
+ADAFRUIT OV5640 CAMERA BREAKOUT
+1528-5839-ND
+https://www.digikey.com/en/products/detail/adafruit-industries-llc/5839/22165555?gclsrc=aw.ds&gad_source=1&gad_campaignid=20243136172&gclid=CjwKCAjw_KjVBhAHEiwAnC0N9LqnQSsSVMHaHvfLkLNnRh_kq8fx9ZE9Zk_wyIOPvfXLD2BiBnvv3xoCUhQQAvD_BwE
+
+> B-CAMS-IMX MIPI-CSI camera module adapter
+
+B-CAMS-IMX
+Camera module bundle for STM32 boards 
+https://estore.st.com/en/products/evaluation-tools/product-evaluation-tools/mcu-mpu-eval-tools/stm32-mcu-mpu-eval-tools/accessories-for-stm32-boards/b-cams-imx.html
+
+ESP32CAM Image Recognition Development Board OV2640 Camera Module WI-FI Wireless Connection
+https://treedix.com/products/treedix-esp32cam-image-recognition-development-board-ov2640-camera-module-wi-fi-wireless-connection?srsltid=AU7gw4VfD0Dozmh1sOwieynBznqIAb7fh3Q44_saHc_LczehitV6kpN4
+
+FLEXIBLE CAMERA ADAPTER BOARD
+497-B-CAMS-OMV-ND
+https://www.digikey.com/en/products/detail/stmicroelectronics/B-CAMS-OMV/13677506?_gl=1*1perkzx*_up*MQ..*_gs*MQ..&gclid=CjwKCAjw_KjVBhAHEiwAnC0N9BlUnj5ynWpmCkfsZbSxbx71Z8TllJ45gxMudk2SpKYj2RnJkHDn8BoCZKgQAvD_BwE&gclsrc=aw.ds
+
+=====
+
+The X-CUBE-ISP is an image signal processing (ISP) tuning software. It 
+targets STM32 microcontrollers embedding an ISP camera pipeline called 
+DCMIPP. It offers advanced image quality tuning services, enabling 
+developers to easily create ISP-based applications.
+
+https://github.com/STMicroelectronics/x-cube-isp/tree/main
+
+https://github.com/STMicroelectronics/STM32CubeN6/tree/main/Projects/STM32N6570-DK/Applications/USBX/Ux_Device_Video
+https://github.com/STMicroelectronics/STM32CubeN6/tree/main/Projects/STM32N6570-DK/Applications/DCMIPP
+
+
